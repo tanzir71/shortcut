@@ -180,6 +180,16 @@ unsafe fn run(req: &Request) -> bool {
 // Exercise the real foreground, keyboard queue, edit control and Unicode path.
 pub fn selftest() -> bool {
     unsafe {
+        // The installed GUI binary has no standard console. Keep diagnostic
+        // output confined to an explicit --selftest run.
+        #[cfg(not(debug_assertions))]
+        {
+            use windows_sys::Win32::System::Console::*;
+            if AttachConsole(ATTACH_PARENT_PROCESS) == 0 && GetConsoleCP() == 0 {
+                AllocConsole();
+            }
+        }
+        eprintln!("Waiting for the Shortcut self-test edit box to have focus.");
         unsafe extern "system" fn focus(h: HWND, m: u32, w: usize, l: isize) -> isize {
             if m == WM_SETFOCUS {
                 let edit = GetWindow(h, GW_CHILD);
@@ -229,10 +239,18 @@ pub fn selftest() -> bool {
             null(),
         );
         ShowWindow(h, SW_SHOW);
+        if IsWindowVisible(h) == 0 || IsIconic(h) != 0 {
+            ShowWindow(h, SW_RESTORE);
+        }
         SetForegroundWindow(h);
         let start = Instant::now();
         let mut ready = 0;
-        while ready < 15 && start.elapsed() < Duration::from_secs(20) {
+        let mut prompted = false;
+        while ready < 15 && IsWindow(h) != 0 && start.elapsed() < Duration::from_secs(30) {
+            if !prompted && ready == 0 && start.elapsed() >= Duration::from_secs(1) {
+                prompted = true;
+                SetWindowTextW(h, w!("Shortcut self-test (click to start)"));
+            }
             if GetForegroundWindow() == h {
                 if GetFocus() != edit {
                     SetFocus(edit);
@@ -251,6 +269,7 @@ pub fn selftest() -> bool {
             sleep(Duration::from_millis(10));
         }
         if ready < 15 || edit.is_null() {
+            eprintln!("The test edit box did not receive focus. No keys sent.");
             DestroyWindow(h);
             return false;
         }
@@ -324,6 +343,9 @@ pub fn selftest() -> bool {
             }
         }
         DestroyWindow(h);
+        if ok {
+            eprintln!("Shift+A, Ctrl+A and Unicode input passed.");
+        }
         ok
     }
 }

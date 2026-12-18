@@ -145,34 +145,73 @@ pub async fn add_options(handle: AppHandle) -> Result<Vec<App>, String> {
 }
 #[tauri::command]
 pub async fn files(handle: AppHandle, action: String) -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(move||{
- let data=handle.state::<Shared>();
- let dialog=handle.dialog();
- let json_picker=||dialog.file().add_filter("JSON",&["json"]);
- match action.as_str(){
- "pick"|"open"=>{
- let mut f=dialog.file();
- if action=="pick"{f=f.add_filter("Application",&["exe"])}
- if let Some(file)=f.blocking_pick_file(){
- let path=file.to_string();
- return Ok(if action=="pick"{json!(found::custom(&path))}else{json!(path)})
- }
- }
- "folder"=>{if let Some(p)=dialog.file().blocking_pick_folder(){return Ok(json!(p.to_string()))}}
- "data"=>{crate::send::open(&store::dir().to_string_lossy());}
- "export"=>if let Some(p)=json_picker().set_file_name("shortcuts.json").blocking_save_file(){
- data.lock().unwrap().export(&p.into_path().map_err(|e|e.to_string())?)?;
- },
- "import"=>if let Some(p)=json_picker().blocking_pick_file(){
- let bytes=std::fs::read(p.into_path().map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
- let file=store::User::parse(&bytes).ok_or("Invalid shortcuts file")?;
- let n=file.opens();
- if n==0||dialog.message(format!("This file contains {n} shortcuts that open files, folders or links. Import only if you trust the source.")).title("Import shortcuts").buttons(tauri_plugin_dialog::MessageDialogButtons::OkCancel).blocking_show(){
- data.lock().unwrap().replace(file)?;changed(&handle)
- }
- },
- _=>return Err("Unknown action".to_owned())
- }
- Ok(Value::Null)
- }).await.map_err(|e|e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || file_action(&handle, &action))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn file_action(handle: &AppHandle, action: &str) -> Result<Value, String> {
+    use tauri_plugin_dialog::MessageDialogButtons;
+    let data = handle.state::<Shared>();
+    let dialog = handle.dialog();
+    let json_picker = || dialog.file().add_filter("JSON", &["json"]);
+    match action {
+        "pick" | "open" => {
+            let mut picker = dialog.file();
+            if action == "pick" {
+                picker = picker.add_filter("Application", &["exe"]);
+            }
+            if let Some(file) = picker.blocking_pick_file() {
+                let path = file.to_string();
+                return Ok(if action == "pick" {
+                    json!(found::custom(&path))
+                } else {
+                    json!(path)
+                });
+            }
+        }
+        "folder" => {
+            if let Some(p) = dialog.file().blocking_pick_folder() {
+                return Ok(json!(p.to_string()));
+            }
+        }
+        "data" => {
+            if !crate::send::open(&store::dir().to_string_lossy()) {
+                return Err("Could not open the folder".into());
+            }
+        }
+        "export" => {
+            if let Some(p) = json_picker()
+                .set_file_name("shortcuts.json")
+                .blocking_save_file()
+            {
+                data.lock()
+                    .unwrap()
+                    .export(&p.into_path().map_err(|e| e.to_string())?)?;
+            }
+        }
+        "import" => {
+            if let Some(p) = json_picker().blocking_pick_file() {
+                let path = p.into_path().map_err(|e| e.to_string())?;
+                let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+                let file = store::User::parse(&bytes).ok_or("Invalid shortcuts file")?;
+                let n = file.opens();
+                let message = format!(
+                    "This file contains {n} shortcuts that open files, folders or links. Import only if you trust the source."
+                );
+                if n == 0
+                    || dialog
+                        .message(message)
+                        .title("Import shortcuts")
+                        .buttons(MessageDialogButtons::OkCancel)
+                        .blocking_show()
+                {
+                    data.lock().unwrap().replace(file)?;
+                    changed(handle);
+                }
+            }
+        }
+        _ => return Err("Unknown action".to_owned()),
+    }
+    Ok(Value::Null)
 }

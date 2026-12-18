@@ -419,7 +419,17 @@ export function Shortcuts({
         <Add
           preset={route.add}
           close={() => add(false)}
-          add={(a) =>
+          add={(a) => {
+            const existing = data.apps.find(
+              (p) =>
+                p.id === a.id ||
+                p.exe.some((exe) => a.exe.includes(exe.toLowerCase())),
+            )
+            if (existing) {
+              add(false)
+              change(existing)
+              return
+            }
             save(a)
               .then(() => {
                 add(false)
@@ -427,7 +437,7 @@ export function Shortcuts({
                 edit(0)
               })
               .catch(fail)
-          }
+          }}
         />
       )}
     </>

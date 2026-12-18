@@ -239,7 +239,7 @@ One commit and push each. Tick the box in the same commit.
 - [x] **4. Daily use.** Tray, startup, first run, hotkey with number keys, full-screen hiding.
 - [x] **5. Landing page.** Section 11.
 - [x] **6. Mouse.** Section 7 and its page.
-- [ ] **7. Ship.** Section 12.
+- [x] **7. Ship.** Section 12.
 
 ## 11. Landing page
 
