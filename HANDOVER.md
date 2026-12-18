@@ -235,7 +235,7 @@ One commit and push each. Tick the box in the same commit.
 
 - [x] **1. Repo.** `git init -b main`, scaffold, move files, MIT `LICENSE`, short `README.md`, then `gh repo create tanzir71/shortcut --public --source . --push`. If the name is taken, use `shortcut-line` and change the links. If `gh` is not signed in, keep committing locally and say so at the end.
 - [x] **2. Line, panel, send.** Sections 5 and 6 with the seed data. Run the self test.
-- [ ] **3. Settings and data.** Shortcuts and General pages, add app, import and export.
+- [x] **3. Settings and data.** Shortcuts and General pages, add app, import and export.
 - [ ] **4. Daily use.** Tray, startup, first run, hotkey with number keys, full-screen hiding.
 - [ ] **5. Landing page.** Section 11.
 - [ ] **6. Mouse.** Section 7 and its page.

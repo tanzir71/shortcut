@@ -38,6 +38,9 @@ const LEAVE: usize = 2;
 const HIDE: usize = 3;
 const SENT: usize = 4;
 const COLLAPSE: usize = 5;
+pub fn reload() {
+    post(CONFIG, 0, 0)
+}
 pub fn post(msg: u32, w: usize, l: isize) {
     let h = CONTROL.load(Ordering::Acquire);
     if h != 0 {
@@ -443,12 +446,21 @@ impl State {
                 }
                 self.motion(before, after, 0.16, true);
             }
-            Hit::Add | Hit::Edit | Hit::Settings => self.edit(None),
+            Hit::Settings => {
+                crate::settings::show(&self.handle, serde_json::json!({"page":"General"}));
+                self.close(false)
+            }
+            Hit::Add => self.edit(Some(self.app.shortcuts.len())),
+            Hit::Edit => self.edit(None),
             Hit::None => {}
         }
     }
-    unsafe fn edit(&mut self, _row: Option<usize>) {
-        let _ = &self.handle;
+    unsafe fn edit(&mut self, row: Option<usize>) {
+        let mut route = serde_json::json!({"page":"Shortcuts","id":self.app.id,"row":row});
+        if self.panel.target.id.is_empty() && self.panel.hover == Hit::Add {
+            route = serde_json::json!({"page":"Shortcuts","add":crate::found::custom(&self.panel.target.path)});
+        }
+        crate::settings::show(&self.handle, route);
         self.close(false);
     }
     unsafe fn menu(&mut self, i: usize) {
@@ -496,15 +508,9 @@ impl State {
             if choice == 2 {
                 self.app.shortcuts.insert(if i < 6 { 6 } else { 5 }, entry)
             }
-            if let Some(a) = self
-                .data
-                .lock()
-                .unwrap()
-                .apps
-                .iter_mut()
-                .find(|a| a.id == self.app.id)
-            {
-                *a = self.app.clone()
+            let result = self.data.lock().unwrap().update(&self.app, false);
+            if result.is_ok() {
+                crate::settings::changed(&self.handle)
             }
             self.close(false)
         }

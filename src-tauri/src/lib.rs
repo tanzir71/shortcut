@@ -1,7 +1,9 @@
+mod found;
 mod icons;
 mod keys;
 mod placement;
 mod send;
+mod settings;
 mod store;
 mod surface;
 mod target;
@@ -17,11 +19,26 @@ pub fn run() {
     }
     let state = Shared::new(store::Store::load().into());
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|_, _, _| {}))
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            settings::show(app, serde_json::json!({}))
+        }))
         .plugin(tauri_plugin_dialog::init())
         .manage(state.clone())
+        .manage(settings::Route::default())
+        .invoke_handler(tauri::generate_handler![
+            settings::snapshot,
+            settings::navigation,
+            settings::installed,
+            settings::configure,
+            settings::files,
+            settings::add_options,
+            settings::change_app
+        ])
         .setup(move |app| {
             surface::start(app.handle().clone(), state);
+            if std::env::args().any(|a| a == "--settings") {
+                settings::show(app.handle(), serde_json::json!({}));
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
