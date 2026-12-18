@@ -1,3 +1,5 @@
+mod daily;
+pub use daily::configure;
 mod fonts;
 mod panel;
 mod renderer;
@@ -61,6 +63,10 @@ unsafe extern "system" fn changed(
     post(REFRESH, 0, 0)
 }
 unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
+    if m != 0 && m == daily::CREATED.load(Ordering::Acquire) {
+        post(daily::RESTART, 0, 0);
+        return 0;
+    }
     match m {
         WM_MOUSEACTIVATE => MA_NOACTIVATE as _,
         WM_DISPLAYCHANGE | WM_SETTINGCHANGE | WM_DPICHANGED => {
@@ -152,6 +158,9 @@ struct State {
     pill: Option<Target>,
     ticket: usize,
     pending: usize,
+    binding: daily::Binding,
+    paused: bool,
+    full: bool,
 }
 unsafe fn launch(handle: tauri::AppHandle, data: Shared) -> windows::core::Result<()> {
     let class = WNDCLASSW {
@@ -190,6 +199,9 @@ unsafe fn launch(handle: tauri::AppHandle, data: Shared) -> windows::core::Resul
         pill: None,
         ticket: 0,
         pending: 0,
+        binding: Default::default(),
+        paused: false,
+        full: false,
     };
     CONTROL.store(control as _, Ordering::Release);
     for event in [
@@ -208,6 +220,7 @@ unsafe fn launch(handle: tauri::AppHandle, data: Shared) -> windows::core::Resul
             WINEVENT_OUTOFCONTEXT,
         );
     }
+    s.initialise();
     s.refresh(true);
     let mut m = zeroed();
     while GetMessageW(&mut m, null_mut(), 0, 0) > 0 {
@@ -248,7 +261,14 @@ impl State {
         } else {
             None
         };
+        let full = settings.hide_full && daily::fullscreen(fg, mon);
+        if fg != GetForegroundWindow() {
+            return;
+        }
+        self.full = full;
         let hidden = !settings.show_line
+            || self.paused
+            || full
             || current
                 .as_ref()
                 .and_then(|t| store.get(&t.id))
@@ -264,7 +284,9 @@ impl State {
         self.pill = current.filter(|_| self.settings.app_name);
         self.hidden = hidden;
         if hidden {
-            self.close(false);
+            if self.opened || redo {
+                self.close(false);
+            }
             ShowWindow(self.line, SW_HIDE);
             return;
         }
@@ -308,7 +330,7 @@ impl State {
         );
     }
     unsafe fn open(&mut self, numbered: bool, origin: Option<(i32, i32)>) {
-        if self.opened {
+        if self.opened || self.paused || self.full {
             return;
         }
         let store = self.data.lock().unwrap();
@@ -339,6 +361,9 @@ impl State {
             self.cancel(id)
         }
         self.opened = true;
+        if numbered {
+            self.numbers(true);
+        }
         self.outside = false;
         self.near = false;
         if origin.is_none() {
@@ -384,6 +409,9 @@ impl State {
         }
         self.ticket += 1;
         if self.opened {
+            if self.panel.numbered {
+                self.numbers(false)
+            }
             self.opened = false;
             if animate {
                 self.motion(self.panel.bounds(&self.app), self.small(), 0.14, false);
@@ -405,6 +433,9 @@ impl State {
         if let Some(entry) = self.app.shortcuts.get(i) {
             self.ticket += 1;
             self.pending = i;
+            if self.panel.numbered {
+                self.numbers(false)
+            }
             let _ = self.tx.send(send::Request {
                 target: self.panel.target.clone(),
                 entry: entry.clone(),
@@ -517,7 +548,19 @@ impl State {
     }
     unsafe fn message(&mut self, h: HWND, m: u32, w: usize, l: isize) {
         match m {
-            REFRESH | CONFIG => self.refresh(m == CONFIG || w != 0),
+            daily::RESTART => self.restart(true),
+            daily::REGISTER => self.apply_changes(),
+            daily::TRAY if l as u32 == WM_RBUTTONUP => self.tray_menu(),
+            daily::TRAY if l as u32 == WM_LBUTTONUP => self.open(false, None),
+            WM_HOTKEY => self.key(w as i32),
+            WM_TIMER if w == daily::CHECK => self.check_screen(),
+            WM_TIMER if w == daily::RESUME => {
+                self.cancel(w);
+                self.paused = false;
+                self.refresh(true)
+            }
+            REFRESH if w != 0 => self.restart(false),
+            REFRESH | CONFIG => self.refresh(m == CONFIG),
             WM_MOUSEMOVE if h == self.line && !self.near && !self.opened => {
                 self.near = true;
                 track(h);
@@ -568,6 +611,11 @@ impl State {
             }
             WM_MOUSELEAVE if h == self.host && self.opened => {
                 self.timer(LEAVE, 280);
+            }
+            send::RESULT if self.opened && w == self.ticket && l == 0 => {
+                if self.panel.numbered {
+                    self.numbers(true)
+                }
             }
             send::RESULT if self.opened && w == self.ticket && l == 1 => {
                 self.panel.sent = Some(self.pending);

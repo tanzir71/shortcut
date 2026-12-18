@@ -4,6 +4,7 @@ mod keys;
 mod placement;
 mod send;
 mod settings;
+mod startup;
 mod store;
 mod surface;
 mod target;
@@ -32,12 +33,18 @@ pub fn run() {
             settings::configure,
             settings::files,
             settings::add_options,
+            settings::startup,
+            settings::done,
             settings::change_app
         ])
         .setup(move |app| {
+            let first = !state.lock().unwrap().settings.onboarded;
+            startup::repair();
             surface::start(app.handle().clone(), state);
             if std::env::args().any(|a| a == "--settings") {
                 settings::show(app.handle(), serde_json::json!({}));
+            } else if first && !std::env::args().any(|a| a == "--autostart") {
+                settings::show(app.handle(), serde_json::json!({"page":"first"}));
             }
             Ok(())
         })

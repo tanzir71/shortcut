@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 import { invoke } from "@tauri-apps/api/core"
 import { listen } from "@tauri-apps/api/event"
 import {
+  Badge,
   Icon,
   Choices,
   Row,
@@ -23,7 +24,13 @@ import "./styles/tokens.css"
 import "./styles/app.css"
 
 const positions = ["Left", "Centre", "Right"]
-function General({ settings: s }: { settings: Settings }) {
+function General({
+  settings: s,
+  startup,
+}: {
+  settings: Settings
+  startup: boolean
+}) {
   const set = (change: Partial<Settings>) => configure({ ...s, ...change })
   return (
     <main className="general scroll">
@@ -98,6 +105,13 @@ function General({ settings: s }: { settings: Settings }) {
       </div>
       <h2>This PC</h2>
       <div className="card">
+        <Row name="Start with Windows">
+          <Toggle
+            label="Start with Windows"
+            value={startup}
+            change={(on) => invoke("startup", { on }).catch(fail)}
+          />
+        </Row>
         <Row name="Theme">
           <Choices
             choices={["System", "Light", "Dark"]}
@@ -124,6 +138,70 @@ function General({ settings: s }: { settings: Settings }) {
     </main>
   )
 }
+function First({ data, icons }: { data: Data; icons: Icons }) {
+  const [position, set] = useState(data.settings.position)
+  const [on, toggle] = useState(true)
+  const apps = data.apps.filter((a) => a.id in icons)
+  const n = apps.length
+  const count =
+    [
+      "None",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+    ][n] ?? String(n)
+  return (
+    <main className="first">
+      <img src={mark} width="32" height="32" alt="" />
+      <h1>
+        {count} of your apps {n === 1 ? "is" : "are"} ready
+      </h1>
+      <p>
+        Their shortcuts are already filled in. You can change any of them later.
+      </p>
+      <div className="found">
+        {apps.map((a) => (
+          <span key={a.id}>
+            <Badge app={a} icons={icons} />
+            {a.name}
+          </span>
+        ))}
+      </div>
+      <div className="card">
+        <Row name="Where it sits">
+          <Choices choices={positions} value={position} change={set} />
+        </Row>
+        <Row name="Start with Windows">
+          <Toggle label="Start with Windows" value={on} change={toggle} />
+        </Row>
+      </div>
+      <div className="flex">
+        <small className="grow">
+          Hover the line at the bottom of your screen to try it
+        </small>
+        <button
+          className="primary"
+          onClick={() =>
+            invoke("done", { on, position })
+              .then(() => getCurrentWindow().close())
+              .catch(fail)
+          }
+        >
+          Done
+        </button>
+      </div>
+    </main>
+  )
+}
 function App() {
   const [data, set] = useState<Data>(),
     [icons, found] = useState<Icons>({}),
@@ -137,8 +215,10 @@ function App() {
       await listen<Route>("navigate", (e) => go(e.payload))
       go((await invoke<Route>("navigation")) || {})
       await update()
+      const detected = invoke<Icons>("installed").then(found).catch(fail)
+      if (getCurrentWindow().label === "first-run") await detected
       await getCurrentWindow().show()
-      invoke<Icons>("installed").then(found).catch(fail)
+      await getCurrentWindow().setFocus()
     }
     start().catch(fail)
   }, [])
@@ -156,32 +236,35 @@ function App() {
   const page = route.page || "Shortcuts"
   return (
     <>
-      {data && (
-        <>
-          <nav>
-            <div className="brand">
-              <img src={mark} alt="" />
-              Shortcut
-            </div>
-            {["Shortcuts", "General"].map((p) => (
-              <button
-                key={p}
-                aria-pressed={page === p}
-                onClick={() => go({ page: p })}
-              >
-                <Icon name={p === "Shortcuts" ? "keyboard" : "settings"} />
-                {p}
-              </button>
-            ))}
-            <small>Version 1.0.0</small>
-          </nav>
-          {page === "General" ? (
-            <General settings={data.settings} />
-          ) : (
-            <Shortcuts data={data} icons={icons} route={route} />
-          )}
-        </>
-      )}
+      {data &&
+        (getCurrentWindow().label === "first-run" ? (
+          <First data={data} icons={icons} />
+        ) : (
+          <>
+            <nav>
+              <div className="brand">
+                <img src={mark} alt="" />
+                Shortcut
+              </div>
+              {["Shortcuts", "General"].map((p) => (
+                <button
+                  key={p}
+                  aria-pressed={page === p}
+                  onClick={() => go({ page: p })}
+                >
+                  <Icon name={p === "Shortcuts" ? "keyboard" : "settings"} />
+                  {p}
+                </button>
+              ))}
+              <small>Version 1.0.0</small>
+            </nav>
+            {page === "General" ? (
+              <General settings={data.settings} startup={data.startup} />
+            ) : (
+              <Shortcuts data={data} icons={icons} route={route} />
+            )}
+          </>
+        ))}
       {error && (
         <button role="alert" className="error" onClick={() => warn("")}>
           {error}

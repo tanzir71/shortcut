@@ -31,7 +31,12 @@ export type Settings = {
   hotkey: string
   theme: string
 }
-export type Data = { apps: Profile[]; settings: Settings; defaults: string[] }
+export type Data = {
+  startup: boolean
+  apps: Profile[]
+  settings: Settings
+  defaults: string[]
+}
 export type Icons = Record<string, string | null>
 export type Route = { page?: string; id?: string; row?: number; add?: Profile }
 export const fail = (e: unknown) =>

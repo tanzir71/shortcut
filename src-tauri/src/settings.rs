@@ -73,7 +73,7 @@ pub fn changed(app: &AppHandle) {
 #[tauri::command]
 pub fn snapshot(state: tauri::State<Shared>) -> Value {
     let s = state.lock().unwrap();
-    json!({"apps":s.apps,"settings":s.settings,"defaults":store::seed().iter().map(|a|&a.id).collect::<Vec<_>>()})
+    json!({"startup":crate::startup::enabled(),"apps":s.apps,"settings":s.settings,"defaults":store::seed().iter().map(|a|&a.id).collect::<Vec<_>>()})
 }
 #[tauri::command]
 pub async fn installed(handle: AppHandle) -> Result<Value, String> {
@@ -103,12 +103,34 @@ pub fn change_app(
     Ok(())
 }
 #[tauri::command]
-pub fn configure(
+pub async fn configure(settings: Settings) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || crate::surface::configure(settings))
+        .await
+        .map_err(|e| e.to_string())?
+}
+#[tauri::command]
+pub fn startup(handle: AppHandle, on: bool) -> Result<(), String> {
+    crate::startup::set(on)?;
+    changed(&handle);
+    Ok(())
+}
+#[tauri::command]
+pub fn done(
     handle: AppHandle,
     state: tauri::State<Shared>,
-    settings: Settings,
+    position: String,
+    on: bool,
 ) -> Result<(), String> {
-    state.lock().unwrap().configure(settings)?;
+    let mut data = state.lock().unwrap();
+    let mut s = data.settings.clone();
+    s.position = position;
+    s.onboarded = true;
+    if !s.valid() {
+        return Err("Check the position".into());
+    }
+    crate::startup::set(on)?;
+    data.configure(s)?;
+    drop(data);
     changed(&handle);
     Ok(())
 }
