@@ -1,0 +1,41 @@
+[package]
+name = "shortcut"
+version = "1.0.0"
+description = "App shortcuts for Windows"
+authors = ["Tanzir Rahman"]
+edition = "2021"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = { version = "~2.12", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+windows-numerics = "=0.3.1"
+windows-sys = { version = "=0.59.0", features = [
+ "Win32_UI_WindowsAndMessaging", "Win32_UI_Controls", "Win32_UI_Accessibility",
+ "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_UI_Input_KeyboardAndMouse",
+ "Win32_UI_HiDpi", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_System_Registry",
+ "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp",
+ "Win32_System_Power", "Win32_System_RemoteDesktop", "Win32_System_Shutdown" ] }
+windows = { version = "=0.62.2", features = [
+ "Win32_Graphics_Gdi", "Win32_Graphics_DirectComposition", "Win32_Graphics_Direct2D",
+ "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D11", "Win32_Graphics_Direct3D",
+ "Win32_Graphics_DirectWrite", "Win32_Graphics_Dxgi_Common", "Win32_System_Com",
+ "Win32_System_Com_StructuredStorage", "Win32_UI_Shell", "Win32_UI_Shell_Common",
+ "Win32_UI_WindowsAndMessaging" ] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = true
+opt-level = "s"

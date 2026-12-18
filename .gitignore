@@ -1,0 +1,10 @@
+handover/
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+SHA256SUMS.txt
+src-tauri/icons/ios/
+src-tauri/icons/android/
+src-tauri/icons/*.icns

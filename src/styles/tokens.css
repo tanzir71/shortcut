@@ -1,0 +1,28 @@
+/* Generated from the Figma "Tokens" collection (file Shortcut, page 02). Same names as Nabbit. */
+:root {
+  --bg-canvas: #F3F3F1; --bg-surface: #FFFFFF; --bg-raised: #F7F7F5; --bg-sunken: #ECECE9; --bg-selected: #E9E9E5;
+  --border-subtle: #E5E4E0; --border-strong: #CFCEC9;
+  --text-primary: #17171A; --text-secondary: #56565D; --text-tertiary: #6C6C73;
+  --action-primary: #17171A; --action-on-primary: #FFFFFF;
+  --danger: #C43333; --warning: #8F5300; --warning-soft: #FFF4E0;
+  --ground-stone: #D3D3CE; --ground-slate: #C3C8CF;
+  /* The line and panel are always dark, in both themes */
+  --panel-bg: #050506; --panel-raised: #1C1C1E; --panel-track: #2C2C2F; --panel-fg: #F5F5F3; --panel-muted: #9A9AA0;
+  /* Lime means "it worked". Nothing else. */
+  --signal: #C6F24E; --signal-on: #17171A;
+  --shadow-popover: 0 16px 48px -8px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .06);
+  --shadow-panel: 0 10px 30px -6px rgb(0 0 0 / .32);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+[data-theme="dark"] {
+  --bg-canvas: #0D0D0F; --bg-surface: #161618; --bg-raised: #1F1F22; --bg-sunken: #0A0A0B; --bg-selected: #222226;
+  --border-subtle: #2A2A2E; --border-strong: #3A3A3F;
+  --text-primary: #F2F2F0; --text-secondary: #A0A0A6; --text-tertiary: #85858C;
+  --action-primary: #F2F2F0; --action-on-primary: #17171A;
+  --danger: #FF6B6B; --warning: #F5B33D; --warning-soft: #3A2C14;
+  --ground-stone: #232326; --ground-slate: #1B1D21;
+}
+/* Type: Geist and Geist Mono, bundled. px size/line, letter-spacing. No italics anywhere.
+   display 600 22/28 -.3 | title 600 16/22 -.2 | heading 600 13/18 -.1 | body 400 13/18 | body-strong 500 13/18
+   caption 400 12/16 | caption-strong 500 12/16 | label 500 11/14 .2 | mono 500 11/16 (keys) | mono-caption 400 11/14
+   site: h1 600 52/56 -1.5 (mobile 36/40 -1) | h2 600 30/36 -.7 (mobile 24/30 -.5) | h3 600 15/22 | lead 400 17/27 (mobile 15/24) | body 400 14/22 | meta mono 500 11/16 .3 */
