@@ -237,7 +237,7 @@ One commit and push each. Tick the box in the same commit.
 - [x] **2. Line, panel, send.** Sections 5 and 6 with the seed data. Run the self test.
 - [x] **3. Settings and data.** Shortcuts and General pages, add app, import and export.
 - [x] **4. Daily use.** Tray, startup, first run, hotkey with number keys, full-screen hiding.
-- [ ] **5. Landing page.** Section 11.
+- [x] **5. Landing page.** Section 11.
 - [ ] **6. Mouse.** Section 7 and its page.
 - [ ] **7. Ship.** Section 12.
 

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shortcut</title>
+    <meta
+      name="description"
+      content="A thin line rests at the bottom of your screen. Point at it to see shortcuts for the app you are in, then click one to run it."
+    />
+    <link rel="canonical" href="https://tanzir71.github.io/shortcut/" />
+    <meta property="og:title" content="Shortcut" />
+    <meta
+      property="og:description"
+      content="A thin line rests at the bottom of your screen. Point at it to see shortcuts for the app you are in, then click one to run it."
+    />
+    <meta
+      property="og:image"
+      content="https://tanzir71.github.io/shortcut/assets/og.png"
+    />
+    <link rel="icon" href="assets/mark-16.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/tokens.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="top">
+    <header class="wrap">
+      <a href="#top" class="brand"
+        ><img src="assets/mark.svg" alt="" width="24" height="24" />Shortcut</a
+      >
+      <nav>
+        <a href="#apps">Apps</a><a href="#editing">Editing</a
+        ><a href="#mouse">Mouse</a
+        ><a href="https://github.com/tanzir71/shortcut">GitHub</a
+        ><a
+          class="button primary"
+          href="https://github.com/tanzir71/shortcut/releases/latest"
+          >Download</a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="wrap intro">
+        <div class="meta">
+          Windows 10 and 11　/　Open source<span>　/　MIT</span>
+        </div>
+        <h1>
+          Every app’s shortcuts,<br />
+          one hover away.
+        </h1>
+        <p>
+          A thin line rests at the bottom of your screen. Point at it to see
+          shortcuts for the app you are in, then click one to run it.
+        </p>
+        <div class="controls">
+          <div class="buttons">
+            <a
+              class="button primary"
+              href="https://github.com/tanzir71/shortcut/releases/latest"
+              >Download for Windows</a
+            ><a class="button" href="https://github.com/tanzir71/shortcut"
+              >View source</a
+            >
+          </div>
+          <div class="tabs">
+            <span>In focus</span
+            ><button data-app="figma" aria-pressed="true">Figma</button
+            ><button data-app="vscode" aria-pressed="false">VS Code</button
+            ><button data-app="excel" aria-pressed="false">Excel</button>
+          </div>
+        </div>
+        <div class="scene">
+          <img
+            class="window"
+            src="assets/window-figma.webp"
+            width="900"
+            height="520"
+            alt="Figma"
+          />
+          <div class="panel demo" aria-label="Try Shortcut"></div>
+          <div class="taskbar" aria-hidden="true">
+            <div class="dock"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="clock">
+              <svg
+                viewBox="0 0 42 16"
+                width="42"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M2 6Q8 0 14 6M4 8Q8 4 12 8M6 10Q8 8 10 10M8 12h.1M26 6H29L32 3V13L29 10H26ZM35 6q2 2 0 4M37 4q4 4 0 8"
+                /></svg
+              ><span>17:32<br />18/12/2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="wrap position">
+        <div>
+          <h2>Left, centre or right.</h2>
+          <p>
+            Put it where you have room. It rests just above the taskbar, moves
+            to the display you are working on, and hides when something is full
+            screen.
+          </p>
+        </div>
+        <div class="screens">
+          <figure>
+            <div></div>
+            <figcaption>Left</figcaption>
+          </figure>
+          <figure>
+            <div></div>
+            <figcaption>Centre</figcaption>
+          </figure>
+          <figure>
+            <div></div>
+            <figcaption>Right</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="apps">
+        <div class="wrap">
+          <div class="heading">
+            <h2>
+              Filled in before<br />
+              you open it.
+            </h2>
+            <p>
+              468 shortcuts across 39 apps and Windows itself, most of them
+              taken from the makers’ own documentation. In an app we have not
+              covered you get the Windows set until you add your own.
+            </p>
+          </div>
+          <ul>
+            <li>Acrobat Reader<span>12</span></li>
+            <li>Affinity<span>12</span></li>
+            <li>After Effects<span>12</span></li>
+            <li>Blender<span>12</span></li>
+            <li>Brave<span>12</span></li>
+            <li>Canva<span>12</span></li>
+            <li>Chrome<span>12</span></li>
+            <li>Claude<span>10</span></li>
+            <li>DaVinci Resolve<span>12</span></li>
+            <li>Discord<span>12</span></li>
+            <li>Edge<span>12</span></li>
+            <li>Excel<span>12</span></li>
+            <li>Figma<span>12</span></li>
+            <li>File Explorer<span>12</span></li>
+            <li>Firefox<span>12</span></li>
+            <li>GitHub Desktop<span>12</span></li>
+            <li>Grok Build (Cursor)<span>12</span></li>
+            <li>Illustrator<span>12</span></li>
+            <li>Notepad<span>8</span></li>
+            <li>Notion<span>12</span></li>
+            <li>Obsidian<span>10</span></li>
+            <li>OneNote<span>12</span></li>
+            <li>Outlook<span>10</span></li>
+            <li>Outlook (classic)<span>12</span></li>
+            <li>Photoshop<span>12</span></li>
+            <li>PowerPoint<span>12</span></li>
+            <li>Premiere<span>12</span></li>
+            <li>Slack<span>12</span></li>
+            <li>Spotify<span>12</span></li>
+            <li>Teams<span>12</span></li>
+            <li>Telegram<span>11</span></li>
+            <li>Unity<span>12</span></li>
+            <li>Visual Studio<span>12</span></li>
+            <li>VLC<span>12</span></li>
+            <li>VS Code<span>12</span></li>
+            <li>WhatsApp<span>12</span></li>
+            <li>Windows Terminal<span>12</span></li>
+            <li>Word<span>12</span></li>
+            <li>Zoom<span>11</span></li>
+          </ul>
+        </div>
+      </section>
+      <section class="wrap" id="editing">
+        <div class="heading">
+          <h2>Change any of it.</h2>
+          <p>
+            Rename a shortcut, record different keys, or drag your favourites
+            into the first six. Add any app that is open with two clicks.
+          </p>
+        </div>
+        <div class="editor">
+          <img
+            src="assets/settings.webp"
+            width="880"
+            height="600"
+            alt="Shortcut settings for Figma"
+            loading="lazy"
+          />
+        </div>
+      </section>
+      <section id="mouse">
+        <div class="wrap">
+          <div>
+            <h2>
+              Give the back button<br />
+              a better job.
+            </h2>
+            <p>
+              Set a thumb button to open your shortcuts right at the pointer, or
+              give the extra buttons any keys you like, app by app.
+            </p>
+            <p>
+              It is off until you turn it on, and Ctrl Alt End pauses it at any
+              time.
+            </p>
+          </div>
+          <div class="drawing">
+            <svg
+              width="160"
+              height="216"
+              viewBox="0 0 160 216"
+              fill="#1c1c1e"
+              stroke="#9a9aa0"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <rect fill="none" x="7" y="2" width="128" height="212" rx="64" />
+              <path stroke="#2c2c2f" d="M71 3v72" />
+              <rect x="64" y="28" width="14" height="38" rx="7" />
+              <rect x="2" y="74" width="8" height="32" rx="4" />
+              <rect
+                x="1"
+                y="113"
+                width="10"
+                height="34"
+                rx="5"
+                fill="#c6f24e"
+                stroke="none"
+              />
+              <path
+                d="M143 194l7 16 2-7 7-2Z"
+                fill="#f5f5f3"
+                stroke="#050506"
+              />
+            </svg>
+            <div class="panel demo"></div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap notes">
+        <div>
+          <h3>Nothing leaves your PC</h3>
+          <p>
+            No account, no telemetry, and no network requests while it runs.
+          </p>
+        </div>
+        <div>
+          <h3>Never takes focus</h3>
+          <p>
+            The panel opens without stealing focus, so your cursor stays where
+            you were typing.
+          </p>
+        </div>
+        <div>
+          <h3>One plain file</h3>
+          <p>
+            Your shortcuts live in a single JSON file you can read, back up or
+            share.
+          </p>
+        </div>
+        <div>
+          <h3>Clear about limits</h3>
+          <p>
+            Windows blocks simulated keys in apps that run as administrator.
+            Shortcut says so when it happens.
+          </p>
+        </div>
+      </section>
+      <section class="wrap end">
+        <h2>Point at the bottom of your screen.</h2>
+        <div class="buttons">
+          <a
+            class="button primary"
+            href="https://github.com/tanzir71/shortcut/releases/latest"
+            >Download for Windows</a
+          ><a class="button" href="https://github.com/tanzir71/shortcut"
+            >View source</a
+          >
+        </div>
+        <small
+          >The installer is not code-signed yet, so Windows may ask you to
+          confirm. Choose More info, then Run anyway.</small
+        >
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="https://tanziro.com">Shortcut by Tanzir Rahman</a>
+        <div>
+          <a href="https://tanziro.com">tanziro.com</a
+          ><a href="https://tanzir71.github.io/nabbit/">Nabbit</a
+          ><a href="https://github.com/tanzir71/shortcut">GitHub</a
+          ><a href="https://github.com/tanzir71/shortcut/blob/main/LICENSE"
+            >MIT licence</a
+          >
+        </div>
+      </div>
+    </footer>
+    <div id="line" hidden>
+      <button
+        type="button"
+        aria-label="This page"
+        aria-expanded="false"
+      ></button>
+      <div class="panel" hidden>
+        <div class="grid">
+          <a
+            class="tile"
+            href="https://github.com/tanzir71/shortcut/releases/latest"
+            data-key="d"
+            >Download for Windows<kbd>D</kbd></a
+          ><a
+            class="tile"
+            href="https://github.com/tanzir71/shortcut"
+            data-key="g"
+            >View source<kbd>G</kbd></a
+          ><a class="tile" href="#apps" data-key="a">See the apps<kbd>A</kbd></a
+          ><a class="tile" href="#editing" data-key="e"
+            >See the editor<kbd>E</kbd></a
+          ><a class="tile" href="#mouse" data-key="m"
+            >Mouse buttons<kbd>M</kbd></a
+          ><a class="tile" href="#top" data-key="t"
+            >Back to the top<kbd>T</kbd></a
+          >
+        </div>
+        <div class="bar">
+          <span class="tab selected"><b>S</b>This page</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
