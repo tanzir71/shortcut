@@ -66,6 +66,7 @@ pub struct Settings {
     pub hotkey: String,
     pub theme: String,
     pub onboarded: bool,
+    pub mouse: crate::mouse::Options,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -80,6 +81,7 @@ impl Default for Settings {
             hotkey: "Ctrl+Alt+/".into(),
             theme: "System".into(),
             onboarded: false,
+            mouse: Default::default(),
         }
     }
 }
@@ -268,7 +270,8 @@ impl Store {
 }
 impl Settings {
     pub fn valid(&self) -> bool {
-        matches!(self.wait, 0 | 120 | 250 | 500)
+        self.mouse.valid()
+            && matches!(self.wait, 0 | 120 | 250 | 500)
             && matches!(self.position.as_str(), "Left" | "Centre" | "Right")
             && Keys::parse(&self.hotkey).is_some_and(|k| k.0.len() == 1)
     }

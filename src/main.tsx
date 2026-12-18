@@ -18,6 +18,7 @@ import {
   type Route,
   type Settings,
 } from "./ui"
+import { Mouse } from "./Mouse"
 import { Shortcuts } from "./Shortcuts"
 import mark from "./assets/mark.svg"
 import "./styles/tokens.css"
@@ -246,19 +247,29 @@ function App() {
                 <img src={mark} alt="" />
                 Shortcut
               </div>
-              {["Shortcuts", "General"].map((p) => (
+              {["Shortcuts", "Mouse", "General"].map((p) => (
                 <button
                   key={p}
                   aria-pressed={page === p}
                   onClick={() => go({ page: p })}
                 >
-                  <Icon name={p === "Shortcuts" ? "keyboard" : "settings"} />
+                  <Icon
+                    name={
+                      p === "Shortcuts"
+                        ? "keyboard"
+                        : p === "Mouse"
+                          ? "mouse"
+                          : "settings"
+                    }
+                  />
                   {p}
                 </button>
               ))}
               <small>Version 1.0.0</small>
             </nav>
-            {page === "General" ? (
+            {page === "Mouse" ? (
+              <Mouse data={data} />
+            ) : page === "General" ? (
               <General settings={data.settings} startup={data.startup} />
             ) : (
               <Shortcuts data={data} icons={icons} route={route} />

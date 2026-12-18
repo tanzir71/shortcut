@@ -140,6 +140,10 @@ impl State {
         if let Err(e) = self.binding.set(self.control, &key, 100) {
             self.hotkey_error(e)
         }
+        let mouse = self.data.lock().unwrap().settings.mouse.hotkey.clone();
+        if let Err(e) = self.pause_key.set(self.control, &mouse, 102) {
+            self.hotkey_error(e)
+        }
         self.timer(CHECK, 1000);
     }
     fn hotkey_error(&self, message: String) {
@@ -160,8 +164,15 @@ impl State {
                 if s.hotkey != old.hotkey {
                     self.binding.set(self.control, &s.hotkey, 100)?;
                 }
+                if s.mouse.hotkey != old.mouse.hotkey {
+                    if let Err(e) = self.pause_key.set(self.control, &s.mouse.hotkey, 102) {
+                        let _ = self.binding.set(self.control, &old.hotkey, 100);
+                        return Err(e);
+                    }
+                }
                 let result = self.data.lock().unwrap().configure(s);
                 if result.is_err() {
+                    let _ = self.pause_key.set(self.control, &old.mouse.hotkey, 102);
                     let _ = self.binding.set(self.control, &old.hotkey, 100);
                 }
                 if result.is_ok() {
@@ -187,6 +198,10 @@ impl State {
         }
     }
     pub unsafe fn key(&mut self, id: i32) {
+        if id == self.pause_key.id {
+            self.toggle_mouse();
+            return;
+        }
         if id == self.binding.id {
             if self.opened {
                 self.close(true)
@@ -242,6 +257,14 @@ impl State {
         divider();
         item(3, "Show the line", self.settings.show_line);
         item(
+            4,
+            &format!(
+                "Mouse buttons\t{}",
+                keys::display(&self.settings.mouse.hotkey)
+            ),
+            self.settings.mouse.enabled,
+        );
+        item(
             5,
             if self.paused {
                 "Resume"
@@ -286,6 +309,7 @@ impl State {
                     settings::changed(&self.handle)
                 }
             }
+            4 => self.toggle_mouse(),
             5 => {
                 self.paused = !self.paused;
                 if self.paused {

@@ -28,6 +28,7 @@ pub struct Request {
     pub origin: Option<(i32, i32)>,
     pub reply: isize,
     pub ticket: usize,
+    pub media: Option<u16>,
 }
 pub fn worker() -> mpsc::Sender<Request> {
     let (tx, rx) = mpsc::channel::<Request>();
@@ -109,6 +110,9 @@ unsafe fn run(req: &Request) -> bool {
     }
     if !t.foreground() {
         return false;
+    }
+    if let Some(vk) = req.media {
+        return inject(&keys::press(&[vk]));
     }
     if t.follows {
         let (x, y) = if let Some(p) = req.origin {
@@ -272,6 +276,7 @@ pub fn selftest() -> bool {
                     origin: None,
                     reply: h as _,
                     ticket,
+                    media: None,
                 })
                 .is_err()
             {

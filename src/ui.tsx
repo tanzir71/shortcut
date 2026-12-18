@@ -21,7 +21,13 @@ export type Profile = {
   enabled: boolean
   shortcuts: Entry[]
 }
+export type MouseOptions = {
+  enabled: boolean
+  hotkey: string
+  maps: Record<string, string[]>
+}
 export type Settings = {
+  mouse: MouseOptions
   position: string
   click: boolean
   appName: boolean

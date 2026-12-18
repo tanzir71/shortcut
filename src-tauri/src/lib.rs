@@ -1,6 +1,7 @@
 mod found;
 mod icons;
 mod keys;
+mod mouse;
 mod placement;
 mod send;
 mod settings;
@@ -33,10 +34,21 @@ pub fn run() {
             settings::configure,
             settings::files,
             settings::add_options,
+            mouse::mouse_page,
             settings::startup,
             settings::done,
             settings::change_app
         ])
+        .on_window_event(|w, event| {
+            if w.label() == "settings"
+                && matches!(
+                    event,
+                    tauri::WindowEvent::Destroyed | tauri::WindowEvent::Focused(false)
+                )
+            {
+                mouse::watch(false)
+            }
+        })
         .setup(move |app| {
             let first = !state.lock().unwrap().settings.onboarded;
             startup::repair();

@@ -1,4 +1,6 @@
+mod buttons;
 mod daily;
+pub const FOCUS: u32 = WM_APP + 37;
 pub use daily::configure;
 mod fonts;
 mod panel;
@@ -68,6 +70,20 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
         return 0;
     }
     match m {
+        WM_WTSSESSION_CHANGE if w == 7 => {
+            crate::mouse::lock();
+            0
+        }
+        WM_WTSSESSION_CHANGE if w == 8 => {
+            crate::mouse::reinstall();
+            post(REFRESH, 1, 0);
+            0
+        }
+        WM_POWERBROADCAST if matches!(w, 6 | 7 | 18) => {
+            crate::mouse::reinstall();
+            post(REFRESH, 1, 0);
+            1
+        }
         WM_MOUSEACTIVATE => MA_NOACTIVATE as _,
         WM_DISPLAYCHANGE | WM_SETTINGCHANGE | WM_DPICHANGED => {
             post(REFRESH, 1, 0);
@@ -159,6 +175,8 @@ struct State {
     ticket: usize,
     pending: usize,
     binding: daily::Binding,
+    pause_key: daily::Binding,
+    notice: bool,
     paused: bool,
     full: bool,
 }
@@ -200,6 +218,8 @@ unsafe fn launch(handle: tauri::AppHandle, data: Shared) -> windows::core::Resul
         ticket: 0,
         pending: 0,
         binding: Default::default(),
+        pause_key: Default::default(),
+        notice: false,
         paused: false,
         full: false,
     };
@@ -220,6 +240,7 @@ unsafe fn launch(handle: tauri::AppHandle, data: Shared) -> windows::core::Resul
             WINEVENT_OUTOFCONTEXT,
         );
     }
+    windows_sys::Win32::System::RemoteDesktop::WTSRegisterSessionNotification(control, 0);
     s.initialise();
     s.refresh(true);
     let mut m = zeroed();
@@ -256,17 +277,20 @@ impl State {
         let settings = store.settings.clone();
         let mon = placement::monitor(self.last.0 as _, settings.primary, None);
         let monitor = placement::facts(mon);
-        let current = if settings.app_name || store.apps.iter().any(|a| !a.enabled) {
-            target::resolve(self.last, &store.apps)
-        } else {
-            None
-        };
+        let current =
+            if settings.mouse.enabled || settings.app_name || store.apps.iter().any(|a| !a.enabled)
+            {
+                target::resolve(self.last, &store.apps)
+            } else {
+                None
+            };
         let full = settings.hide_full && daily::fullscreen(fg, mon);
         if fg != GetForegroundWindow() {
             return;
         }
+        crate::mouse::refresh(&settings, current.as_ref(), self.paused);
         self.full = full;
-        let hidden = !settings.show_line
+        let hidden = (!settings.show_line && !self.notice)
             || self.paused
             || full
             || current
@@ -284,7 +308,8 @@ impl State {
         self.pill = current.filter(|_| self.settings.app_name);
         self.hidden = hidden;
         if hidden {
-            if self.opened || redo {
+            if self.paused || full || self.settings.show_line || force {
+                self.near = false;
                 self.close(false);
             }
             ShowWindow(self.line, SW_HIDE);
@@ -296,12 +321,20 @@ impl State {
         if self.opened {
             self.close(false)
         }
+        if self.notice {
+            self.draw_notice();
+            return;
+        }
         let b = monitor.place(&self.settings.position, self.pill.is_some(), 0, None);
         position(self.line, b.line);
         self.draw_line(false);
         ShowWindow(self.line, SW_SHOWNOACTIVATE);
     }
     unsafe fn draw_line(&self, animate: bool) {
+        if self.notice {
+            self.draw_notice();
+            return;
+        }
         let scale = self.monitor.scale;
         let pill = self.pill.as_ref();
         let (w, h) = if pill.is_some() {
@@ -442,6 +475,7 @@ impl State {
                 origin: self.panel.origin,
                 reply: self.control as _,
                 ticket: self.ticket,
+                media: None,
             });
         }
     }
@@ -548,6 +582,22 @@ impl State {
     }
     unsafe fn message(&mut self, h: HWND, m: u32, w: usize, l: isize) {
         match m {
+            FOCUS => self.refresh(false),
+            crate::mouse::EVENT => self.mapped(),
+            WM_TIMER if w == buttons::NOTICE => {
+                self.cancel(w);
+                self.notice = false;
+                self.refresh(true)
+            }
+            WM_LBUTTONUP if h == self.line && self.notice => {
+                if !self.settings.mouse.enabled {
+                    self.toggle_mouse()
+                } else {
+                    self.notice = false;
+                    self.refresh(true)
+                }
+            }
+            WM_MOUSEMOVE if h == self.line && self.notice => {}
             daily::RESTART => self.restart(true),
             daily::REGISTER => self.apply_changes(),
             daily::TRAY if l as u32 == WM_RBUTTONUP => self.tray_menu(),
